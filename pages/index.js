@@ -4,13 +4,13 @@ import AdSlot from "../components/AdSlot";
 
 // ─── Section config ────────────────────────────────────────────────────────────
 const SECTIONS = [
-  { id: "PAIN_POINTS",       icon: "⚡", label: "Pain Points",           color: "#ff4d4d",  desc: "What people are struggling with right now" },
-  { id: "EXISTING_SOLUTIONS",icon: "🔍", label: "Existing Solutions",    color: "#ffa500",  desc: "What's out there and why it falls short" },
-  { id: "MARKET_GAP",        icon: "🎯", label: "The Market Gap",        color: "#00d4aa",  desc: "The exact underserved opportunity" },
-  { id: "OPPORTUNITY",       icon: "🚀", label: "Your Opportunity",      color: "#7c6fff",  desc: "What to build and who pays for it" },
-  { id: "VALIDATION",        icon: "🧪", label: "Validate for Free",     color: "#f0c040",  desc: "Prove the idea before writing a line of code" },
-  { id: "MONETIZATION",      icon: "💰", label: "Monetization Strategy", color: "#00d4aa",  desc: "Pricing models and revenue paths" },
-  { id: "KEYWORDS",          icon: "🔑", label: "SEO Keywords",          color: "#a78bfa",  desc: "High-intent keywords to target" },
+  { id: "PAIN_POINTS",        icon: "⚡", label: "Pain Points",           color: "#ff4d4d", desc: "Real complaints scraped from Reddit & communities" },
+  { id: "EXISTING_SOLUTIONS", icon: "🔍", label: "Existing Solutions",    color: "#ffa500", desc: "What's out there and why it falls short" },
+  { id: "MARKET_GAP",         icon: "🎯", label: "The Market Gap",        color: "#00d4aa", desc: "The exact underserved opportunity" },
+  { id: "OPPORTUNITY",        icon: "🚀", label: "Your Opportunity",      color: "#7c6fff", desc: "What to build and who pays for it" },
+  { id: "VALIDATION",         icon: "🧪", label: "Validate for Free",     color: "#f0c040", desc: "Prove the idea before writing a line of code" },
+  { id: "MONETIZATION",       icon: "💰", label: "Monetization Strategy", color: "#00d4aa", desc: "Pricing models and revenue paths" },
+  { id: "KEYWORDS",           icon: "🔑", label: "SEO Keywords",          color: "#a78bfa", desc: "High-intent keywords to target" },
 ];
 
 const SUGGESTIONS = [
@@ -260,20 +260,11 @@ export default function Home() {
               continue;
             }
 
-            if (parsed.text) {
-              accumulated += parsed.text;
-              setFullText(accumulated);
-
-              // Detect which section is being written
-              for (const s of SECTIONS) {
-                const tag = `[${s.id}]`;
-                if (accumulated.includes(tag)) {
-                  const content = parseSection(accumulated, s.id);
-                  if (content !== null) {
-                    setActiveSection(s.id);
-                    setSections((prev) => ({ ...prev, [s.id]: content }));
-                  }
-                }
+            // Scraper format: { phase, content }
+            if (parsed.phase && parsed.phase !== "SCRAPING") {
+              setActiveSection(parsed.phase);
+              if (parsed.content) {
+                setSections((prev) => ({ ...prev, [parsed.phase]: parsed.content }));
               }
             }
           } catch (e) {
